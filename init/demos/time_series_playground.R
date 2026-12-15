@@ -309,7 +309,7 @@ aa =
 ## Generate data
 set.seed(2026)
 
-n <- 200
+n <- 100
 
 ar2_dat <- rep(NA, n)
 
@@ -347,6 +347,89 @@ aa =
 
 ## Finds the correct AR Model
 print(aa)
+
+
+
+
+# Part 1 - Seasonality
+
+
+## Simulate data
+
+n <- 36 # Months
+
+params <- list(
+  yearly_seasonality = c(1,2,3),
+  semiyearly_seasonality = c(2,4,5),
+  ssq = c(3, 1, 2),
+  autocorr = c(0.1, 0.3, 0.5),
+  lintrend = c(1,2,3)
+)
+
+y_list <- lapply(X = c(1,2,3), FUN = function(X){
+
+  y <- rep(NA, n)
+
+  y[1] <- runif(n = 1, -10, 10)
+  
+  for (i in 2:n){
+    y[i] <- params$lintrend[X] * i + params$autocorr[X] * y[i - 1] + (i %% 12) * params$yearly_seasonality[X] + rnorm(n = 1, 0, ssq)
+  }
+
+  y
+
+})
+
+plot(y_list[[1]], type = "l")
+plot(y_list[[2]], type = "l")
+plot(y_list[[3]], type = "l")
+
+
+parms <- expand.grid(
+  yearly_seasonality = c(0, 1, 2),
+  semiyearly_seasonality = c(0, 1, 2),
+  ssq = c(1, 2, 3, 4),
+  autocorr = c(0.4, 0.8),
+  lintrend = c(0, 1)
+)
+
+n <- 36
+
+y_list <- lapply(X = 1:nrow(parms), FUN = function(X){
+
+  y <- rep(NA, n)
+
+  y[1] <- runif(n = 1, -10, 10)
+  
+  for (i in 2:n){
+    y[i] <- parms$lintrend[X] * i + parms$autocorr[X] * y[i - 1] + (i %% 12) * parms$yearly_seasonality[X] + rnorm(n = 1, 0, ssq)
+  }
+
+  y
+
+})
+
+lapply(1:length(y_list), FUN = function(X){
+  plot(y_list[[X]])
+})
+
+
+
+
+
+
+
+# Part 2 - Trend
+
+# Part 3 - Model fit
+
+
+
+
+
+
+
+
 
 
 
